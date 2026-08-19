@@ -1,0 +1,93 @@
+<h2 class="page-title">Settings</h2>
+
+<mat-card appearance="outlined" class="settings-card">
+  <mat-card-header>
+    <mat-card-title>Lifts</mat-card-title>
+    <mat-card-subtitle>Current work weight and per-session increment</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    @for (state of store.liftStates(); track state.id) {
+      <div class="lift-row">
+        <span class="lift-name">{{ liftNames[state.id] }}</span>
+        <mat-form-field appearance="outline" class="small-field">
+          <mat-label>Weight</mat-label>
+          <input
+            matInput
+            type="number"
+            inputmode="decimal"
+            step="5"
+            [ngModel]="weights()[state.id]"
+            (ngModelChange)="setWeight(state.id, $event)"
+          />
+          <span matTextSuffix>lb</span>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="small-field">
+          <mat-label>+/session</mat-label>
+          <input
+            matInput
+            type="number"
+            inputmode="decimal"
+            step="2.5"
+            [ngModel]="increments()[state.id]"
+            (ngModelChange)="setIncrement(state.id, $event)"
+          />
+          <span matTextSuffix>lb</span>
+        </mat-form-field>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
+
+<mat-card appearance="outlined" class="settings-card">
+  <mat-card-header>
+    <mat-card-title>Timer &amp; bar</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <div class="field-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Rest after success</mat-label>
+        <input matInput type="number" inputmode="numeric" min="0" [(ngModel)]="timerSuccessSec" />
+        <span matTextSuffix>sec</span>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Rest after failure</mat-label>
+        <input matInput type="number" inputmode="numeric" min="0" [(ngModel)]="timerFailSec" />
+        <span matTextSuffix>sec</span>
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline">
+      <mat-label>Bar weight</mat-label>
+      <input matInput type="number" inputmode="decimal" min="0" [(ngModel)]="barWeight" />
+      <span matTextSuffix>lb</span>
+    </mat-form-field>
+  </mat-card-content>
+</mat-card>
+
+<button matButton="filled" class="save-button" (click)="save()">
+  <mat-icon>save</mat-icon>
+  Save settings
+</button>
+
+<mat-card appearance="outlined" class="settings-card">
+  <mat-card-header>
+    <mat-card-title>Data</mat-card-title>
+    <mat-card-subtitle>All data lives on this device — back it up occasionally</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    <div class="data-actions">
+      <button matButton (click)="exportData()">
+        <mat-icon>download</mat-icon>
+        Export backup
+      </button>
+      <button matButton (click)="fileInput.click()">
+        <mat-icon>upload</mat-icon>
+        Import backup
+      </button>
+      <input #fileInput type="file" accept="application/json" hidden (change)="importData($event)" />
+      <button matButton class="danger" (click)="resetAll()">
+        <mat-icon>delete_forever</mat-icon>
+        Reset all data
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>

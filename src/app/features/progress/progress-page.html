@@ -1,0 +1,66 @@
+<h2 class="page-title">Progress</h2>
+
+<mat-card appearance="outlined" class="chart-card">
+  <mat-card-content>
+    <mat-button-toggle-group
+      class="lift-toggle"
+      hideSingleSelectionIndicator
+      [value]="selectedLift()"
+      (change)="selectedLift.set($event.value)"
+    >
+      @for (lift of liftIds; track lift) {
+        <mat-button-toggle [value]="lift">{{ liftNames[lift] }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    @if (liftPoints().length > 1) {
+      <app-line-chart
+        [labels]="pointLabels()"
+        [data]="pointData()"
+        [label]="liftNames[selectedLift()]"
+      />
+    } @else {
+      <p class="empty-state">
+        Finish at least two workouts with {{ liftNames[selectedLift()] }} to see a trend.
+      </p>
+    }
+  </mat-card-content>
+</mat-card>
+
+<mat-card appearance="outlined" class="chart-card">
+  <mat-card-header>
+    <mat-card-title>Bodyweight</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @if (bodyweight().length > 1) {
+      <app-line-chart [labels]="bwLabels()" [data]="bwData()" label="Bodyweight" />
+    }
+
+    <div class="bw-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Date</mat-label>
+        <input matInput type="date" [(ngModel)]="newBwDate" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Weight</mat-label>
+        <input matInput type="number" inputmode="decimal" min="0" [(ngModel)]="newBwWeight" />
+        <span matTextSuffix>lb</span>
+      </mat-form-field>
+      <button matIconButton (click)="addBodyweight()" aria-label="Add bodyweight entry">
+        <mat-icon>add_circle</mat-icon>
+      </button>
+    </div>
+
+    @for (entry of bodyweight().slice().reverse(); track entry.id) {
+      <div class="bw-row">
+        <span>{{ entry.date }}</span>
+        <span class="bw-weight">{{ entry.weight }}lb</span>
+        <button matIconButton (click)="deleteBodyweight(entry.id)" aria-label="Delete entry">
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </div>
+    } @empty {
+      <p class="empty-state">No bodyweight entries yet.</p>
+    }
+  </mat-card-content>
+</mat-card>

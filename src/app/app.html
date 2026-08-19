@@ -1,0 +1,27 @@
+<mat-toolbar class="app-toolbar">
+  <mat-icon>fitness_center</mat-icon>
+  <span class="app-title">Strength 5x5</span>
+</mat-toolbar>
+
+<main class="app-content">
+  <router-outlet />
+</main>
+
+<nav class="bottom-nav">
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    <mat-icon>fitness_center</mat-icon>
+    <span>Workout</span>
+  </a>
+  <a routerLink="/history" routerLinkActive="active">
+    <mat-icon>history</mat-icon>
+    <span>History</span>
+  </a>
+  <a routerLink="/progress" routerLinkActive="active">
+    <mat-icon>show_chart</mat-icon>
+    <span>Progress</span>
+  </a>
+  <a routerLink="/settings" routerLinkActive="active">
+    <mat-icon>settings</mat-icon>
+    <span>Settings</span>
+  </a>
+</nav>

@@ -1,0 +1,44 @@
+@use '@angular/material' as mat;
+
+html {
+  // Dark-only theme: near-black neutrals with the brand lime as primary.
+  color-scheme: dark;
+  @include mat.theme((
+    color: mat.$green-palette,
+    typography: Roboto,
+    density: 0
+  ));
+
+  // Brand overrides on top of the generated green theme.
+  --mat-sys-primary: #32cd32;
+  --mat-sys-on-primary: #000000;
+
+  --mat-sys-surface: #0f0f0f;
+  --mat-sys-surface-dim: #0f0f0f;
+  --mat-sys-surface-bright: #353535;
+  --mat-sys-surface-container-lowest: #0a0a0a;
+  --mat-sys-surface-container-low: #161616;
+  --mat-sys-surface-container: #1b1b1b;
+  --mat-sys-surface-container-high: #252525;
+  --mat-sys-surface-container-highest: #2f2f2f;
+
+  --mat-sys-on-surface: #d9d9d9;
+  --mat-sys-on-surface-variant: #a0a0a0;
+  --mat-sys-outline: #6f6f6f;
+  --mat-sys-outline-variant: #2e2e2e;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+.multiline-snackbar {
+  white-space: pre-line;
+}

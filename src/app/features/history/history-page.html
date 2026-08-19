@@ -1,0 +1,29 @@
+<h2 class="page-title">History</h2>
+
+@if (sessions(); as list) {
+  @if (list.length === 0) {
+    <p class="empty-state">No workouts yet — finish your first workout and it will show up here.</p>
+  }
+  @for (session of list; track session.id) {
+    <mat-card appearance="outlined" class="session-card">
+      <mat-card-header>
+        <mat-card-title>Workout {{ session.type }}</mat-card-title>
+        <mat-card-subtitle>{{ session.date | date: 'EEE, MMM d, y' }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @for (exercise of session.exercises; track exercise.lift) {
+          <div class="exercise-row">
+            <mat-icon [class.success]="succeeded(exercise)" [class.failure]="!succeeded(exercise)">
+              {{ succeeded(exercise) ? 'check_circle' : 'cancel' }}
+            </mat-icon>
+            <span class="name">{{ liftNames[exercise.lift] }}</span>
+            <span class="reps">{{ setsSummary(exercise) }}</span>
+            <span class="weight">{{ exercise.weight }}lb</span>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+} @else {
+  <p class="empty-state">Loading…</p>
+}

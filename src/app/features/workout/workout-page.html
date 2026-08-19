@@ -1,0 +1,110 @@
+@if (!store.settings().onboarded) {
+  <mat-card class="setup-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Welcome! Set your starting weights</mat-card-title>
+      <mat-card-subtitle>
+        New to 5x5? Start light: the empty bar (45lb) for squat, bench, and press.
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @for (state of store.liftStates(); track state.id) {
+        <mat-form-field appearance="outline" class="weight-field">
+          <mat-label>{{ liftNames[state.id] }}</mat-label>
+          <input
+            matInput
+            type="number"
+            inputmode="decimal"
+            min="45"
+            step="5"
+            [ngModel]="onboardingWeights()[state.id]"
+            (ngModelChange)="updateOnboardingWeight(state.id, $event)"
+          />
+          <span matTextSuffix>lb</span>
+        </mat-form-field>
+      }
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button matButton="filled" (click)="saveOnboarding()">Save &amp; start</button>
+    </mat-card-actions>
+  </mat-card>
+} @else if (!store.activeSession()) {
+  <mat-card appearance="outlined" class="preview-card">
+    <mat-card-header>
+      <mat-card-title>Workout {{ store.settings().nextWorkout }}</mat-card-title>
+      <mat-card-subtitle>{{ today | date: 'EEEE, MMM d' }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <ul class="preview-lifts">
+        @for (state of nextLifts(); track state.id) {
+          <li>
+            <span class="lift-name">{{ liftNames[state.id] }}</span>
+            <span class="lift-scheme">{{ state.sets }}x5 · {{ state.weight }}lb</span>
+          </li>
+        }
+      </ul>
+    </mat-card-content>
+    <mat-card-actions>
+      <button matButton="filled" class="start-button" (click)="startWorkout()">
+        <mat-icon>play_arrow</mat-icon>
+        Start workout
+      </button>
+    </mat-card-actions>
+  </mat-card>
+} @else {
+  @let session = store.activeSession()!;
+  <div class="session-header">
+    <h2>Workout {{ session.type }}</h2>
+    <span>{{ session.date | date: 'EEEE, MMM d' }}</span>
+  </div>
+
+  @for (exercise of session.exercises; track exercise.lift; let exIdx = $index) {
+    <mat-card appearance="outlined" class="exercise-card">
+      <mat-card-content>
+        <div class="exercise-header">
+          <span class="exercise-name">{{ liftNames[exercise.lift] }}</span>
+          <button matButton (click)="showPlates(exercise.weight)" class="weight-button">
+            {{ exercise.sets.length }}x5 · {{ exercise.weight }}lb
+            <mat-icon inline>info_outline</mat-icon>
+          </button>
+        </div>
+        <div class="set-circles">
+          @for (set of exercise.sets; track $index; let setIdx = $index) {
+            <button
+              class="set-circle"
+              [class.done]="set.reps !== null && set.reps >= set.target"
+              [class.partial]="set.reps !== null && set.reps < set.target"
+              (click)="tapSet(exIdx, setIdx)"
+            >
+              {{ setLabel(set.reps, set.target) }}
+            </button>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <div class="session-actions">
+    <button matButton (click)="cancelWorkout()">Discard</button>
+    <button matButton="filled" (click)="finishWorkout()">
+      <mat-icon>check</mat-icon>
+      Finish workout
+    </button>
+  </div>
+
+  @if (timer.running()) {
+    <div class="timer-bar">
+      <div class="timer-info">
+        <mat-icon>timer</mat-icon>
+        <span class="timer-remaining">{{ formatTime(timer.remainingSec()) }}</span>
+        <span class="timer-total">/ {{ formatTime(timer.totalSec()) }} rest</span>
+        <button matIconButton (click)="timer.stop()" aria-label="Skip rest timer">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <mat-progress-bar
+        mode="determinate"
+        [value]="(timer.remainingSec() / timer.totalSec()) * 100"
+      />
+    </div>
+  }
+}
